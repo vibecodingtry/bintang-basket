@@ -1,0 +1,971 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>Bintang Basket — Game Lempar Bola Basket</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0a0d13;
+        --bg-2: #0e1219;
+        --panel: #131926;
+        --panel-2: #182031;
+        --line: #26314a;
+        --ink: #eef2f9;
+        --muted: #9aa7bd;
+        --orange: #ff7a1a;
+        --orange-2: #ffa53d;
+        --cyan: #38c8e8;
+        --green: #3ddc84;
+        --red: #ff5470;
+        --court: #17233a;
+      }
+      html, body { margin: 0; padding: 0; }
+      body {
+        background:
+          radial-gradient(900px 480px at 50% -120px, rgba(255, 122, 26, 0.10), transparent 60%),
+          var(--bg);
+        color: var(--ink);
+        font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+      .wrap {
+        max-width: 1020px;
+        margin: 0 auto;
+        padding: 14px 14px 30px;
+        box-sizing: border-box;
+      }
+      /* ---------- top bar ---------- */
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .back-link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 40px;
+        padding: 6px 14px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--panel);
+        color: var(--ink);
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+      }
+      .back-link:hover { border-color: var(--orange); color: var(--orange-2); }
+      .top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+      .btn {
+        min-height: 44px;
+        padding: 8px 16px;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        background: var(--panel-2);
+        color: var(--ink);
+        font-family: "Inter", sans-serif;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .btn:hover { border-color: var(--orange); }
+      .btn svg { width: 18px; height: 18px; flex: none; }
+      .btn.primary {
+        background: var(--orange);
+        border-color: var(--orange);
+        color: #1a0e02;
+        font-family: "Orbitron", sans-serif;
+        letter-spacing: 0.06em;
+      }
+      .btn.primary:hover { background: var(--orange-2); }
+      .btn.primary:disabled { opacity: 0.45; cursor: not-allowed; }
+      /* ---------- title ---------- */
+      .title-block { text-align: center; margin: 14px 0 12px; }
+      h1 {
+        font-family: "Orbitron", sans-serif;
+        font-weight: 900;
+        font-size: clamp(30px, 6.4vw, 52px);
+        letter-spacing: 0.04em;
+        margin: 0;
+        color: var(--ink);
+        text-shadow: 0 0 22px rgba(255, 122, 26, 0.35);
+      }
+      h1 .accent { color: var(--orange); }
+      .subtitle { color: var(--muted); margin: 6px 0 0; font-size: 15px; }
+      /* ---------- HUD ---------- */
+      .hud {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+      .hud .cell {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 8px 6px;
+        text-align: center;
+      }
+      .hud .label {
+        font-size: 11px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--muted);
+        font-weight: 600;
+      }
+      .hud .value {
+        font-family: "Orbitron", sans-serif;
+        font-size: clamp(17px, 4.4vw, 24px);
+        font-weight: 700;
+        margin-top: 2px;
+      }
+      .hud .value.hot { color: var(--orange-2); }
+      /* ---------- stage ---------- */
+      .stage {
+        position: relative;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 8px;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 8 / 5;
+        border-radius: 10px;
+        background: var(--court);
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      .windbar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 4px 2px;
+        font-size: 14px;
+        color: var(--muted);
+        min-height: 30px;
+        flex-wrap: wrap;
+      }
+      .windbar .wind-val {
+        font-family: "Orbitron", sans-serif;
+        font-weight: 700;
+        color: var(--cyan);
+        font-size: 15px;
+      }
+      .windbar .wind-arrow { display: inline-flex; }
+      .windbar .wind-arrow svg { width: 26px; height: 14px; }
+      /* ---------- overlays ---------- */
+      .overlay {
+        position: absolute;
+        inset: 8px;
+        border-radius: 10px;
+        background: rgba(7, 10, 16, 0.86);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 20px 16px;
+        box-sizing: border-box;
+        z-index: 5;
+        overflow-y: auto;
+      }
+      .overlay[hidden] { display: none; }
+      .overlay h2 {
+        font-family: "Orbitron", sans-serif;
+        font-size: clamp(24px, 5.6vw, 40px);
+        margin: 0 0 8px;
+        letter-spacing: 0.04em;
+      }
+      .overlay h2 .accent { color: var(--orange); }
+      .overlay p { color: var(--muted); margin: 4px 0; max-width: 520px; line-height: 1.55; font-size: 15px; }
+      .overlay .big-score {
+        font-family: "Orbitron", sans-serif;
+        font-size: clamp(34px, 8vw, 54px);
+        font-weight: 900;
+        color: var(--orange-2);
+        margin: 6px 0 2px;
+      }
+      .overlay .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 16px; }
+      .newbest {
+        color: var(--green);
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        font-size: 13px;
+        text-transform: uppercase;
+      }
+      /* ---------- controls ---------- */
+      .controls {
+        display: grid;
+        grid-template-columns: 1fr 1fr auto;
+        gap: 10px;
+        margin-top: 12px;
+        align-items: stretch;
+      }
+      .ctl {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 10px 14px;
+      }
+      .ctl label {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+      .ctl label output {
+        font-family: "Orbitron", sans-serif;
+        font-size: 17px;
+        color: var(--ink);
+        letter-spacing: 0;
+        text-transform: none;
+      }
+      input[type="range"] {
+        width: 100%;
+        min-height: 36px;
+        accent-color: var(--orange);
+        cursor: pointer;
+        margin: 0;
+      }
+      .throw-cell { display: flex; }
+      .throw-cell .btn { flex: 1; justify-content: center; font-size: 17px; padding: 8px 26px; }
+      .hint {
+        color: var(--muted);
+        font-size: 13.5px;
+        line-height: 1.6;
+        margin: 14px 2px 0;
+        text-align: center;
+      }
+      .hint b { color: var(--ink); }
+      kbd {
+        background: var(--panel-2);
+        border: 1px solid var(--line);
+        border-bottom-width: 2px;
+        border-radius: 5px;
+        padding: 1px 6px;
+        font-family: "Inter", sans-serif;
+        font-size: 12px;
+      }
+      @media (max-width: 640px) {
+        .hud { grid-template-columns: repeat(3, 1fr); }
+        .hud .cell:nth-child(4), .hud .cell:nth-child(5) { grid-column: span 1; }
+        .controls { grid-template-columns: 1fr 1fr; }
+        .throw-cell { grid-column: 1 / -1; }
+        .throw-cell .btn { min-height: 52px; }
+        /* Arena is short on phones: compact overlay so it stays inside the frame */
+        .overlay { padding: 12px 12px; justify-content: center; }
+        .overlay h2 { font-size: 23px; margin-bottom: 4px; }
+        .overlay p { font-size: 13px; line-height: 1.45; margin: 3px 0; }
+        .overlay .menu-extra { display: none; }
+        .overlay .big-score { font-size: 34px; }
+        .overlay .row { margin-top: 10px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="topbar">
+        <a class="back-link" href="https://vibecodingtry.github.io/">&larr; Semua Game</a>
+        <div class="top-actions">
+          <button class="btn" id="soundBtn" type="button" aria-pressed="true">
+            <svg id="soundIconOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9.4 9.4 0 0 1 0 13"/></svg>
+            <svg id="soundIconOff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor" stroke="none"/><line x1="16" y1="9" x2="22" y2="15"/><line x1="22" y1="9" x2="16" y2="15"/></svg>
+            <span id="soundLabel">Suara: Nyala</span>
+          </button>
+          <button class="btn" id="pauseBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+            <span>Jeda</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="title-block">
+        <h1>BINTANG <span class="accent">BASKET</span></h1>
+        <p class="subtitle">Atur sudut &amp; kekuatan, lempar bola melewati ring. Ring bergerak dan angin menantimu di level lanjut.</p>
+      </div>
+
+      <div class="hud" aria-label="Statistik permainan">
+        <div class="cell"><div class="label">Skor</div><div class="value hot" id="hudScore">0</div></div>
+        <div class="cell"><div class="label">Terbaik</div><div class="value" id="hudBest">0</div></div>
+        <div class="cell"><div class="label">Level</div><div class="value" id="hudLevel">1</div></div>
+        <div class="cell"><div class="label">Bola</div><div class="value" id="hudBalls">8</div></div>
+        <div class="cell"><div class="label">Target Masuk</div><div class="value" id="hudTarget">0/3</div></div>
+      </div>
+
+      <div class="stage">
+        <canvas id="game" width="960" height="600" aria-label="Arena permainan Bintang Basket"></canvas>
+
+        <div class="overlay" id="menuOverlay">
+          <h2>BINTANG <span class="accent">BASKET</span></h2>
+          <p>Seret di arena untuk membidik, lalu lepas untuk melempar — atau atur <b style="color:var(--ink)">Sudut</b> &amp; <b style="color:var(--ink)">Kekuatan</b> dan tekan <b style="color:var(--ink)">LEMPAR</b>. Masukkan bola sebanyak target sebelum bola habis.</p>
+          <p class="menu-extra">Masuk bersih tanpa menyentuh ring = bonus <b style="color:var(--ink)">SWISH +50</b>. Di level lanjut ring bergerak dan angin menggeser bola.</p>
+          <div class="row">
+            <button class="btn primary" id="startBtn" type="button">MULAI MAIN</button>
+          </div>
+        </div>
+
+        <div class="overlay" id="pauseOverlay" hidden>
+          <h2>JEDA</h2>
+          <p>Permainan berhenti sebentar. Skor dan levelmu aman.</p>
+          <div class="row">
+            <button class="btn primary" id="resumeBtn" type="button">LANJUTKAN</button>
+            <button class="btn" id="restartBtn1" type="button">Ulang dari Awal</button>
+          </div>
+        </div>
+
+        <div class="overlay" id="overOverlay" hidden>
+          <h2>GAME <span class="accent">OVER</span></h2>
+          <p id="overReason">Bola habis sebelum target tercapai.</p>
+          <div class="big-score" id="overScore">0</div>
+          <p>Skor terbaik: <b style="color:var(--ink)" id="overBest">0</b> &nbsp;•&nbsp; Level tercapai: <b style="color:var(--ink)" id="overLevel">1</b></p>
+          <p class="newbest" id="overNewBest" hidden>Rekor baru!</p>
+          <div class="row">
+            <button class="btn primary" id="restartBtn2" type="button">MAIN LAGI</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="windbar">
+        <span>Angin:</span>
+        <span class="wind-arrow" id="windArrow"></span>
+        <span class="wind-val" id="windVal">Tenang</span>
+        <span id="windHint">— angin hanya muncul di level 3 ke atas.</span>
+      </div>
+
+      <div class="controls">
+        <div class="ctl">
+          <label for="angleRange">Sudut <output id="angleOut">52°</output></label>
+          <input type="range" id="angleRange" min="15" max="85" step="1" value="52" />
+        </div>
+        <div class="ctl">
+          <label for="powerRange">Kekuatan <output id="powerOut">62</output></label>
+          <input type="range" id="powerRange" min="10" max="100" step="1" value="62" />
+        </div>
+        <div class="throw-cell">
+          <button class="btn primary" id="throwBtn" type="button">LEMPAR</button>
+        </div>
+      </div>
+
+      <p class="hint">
+        <b>Cara main:</b> seret &amp; lepas di arena untuk melempar, atau pakai slider.
+        Keyboard: <kbd>&uarr;</kbd><kbd>&darr;</kbd> sudut, <kbd>&larr;</kbd><kbd>&rarr;</kbd> kekuatan,
+        <kbd>Spasi</kbd> lempar, <kbd>P</kbd> jeda.
+      </p>
+    </div>
+
+    <script>
+      "use strict";
+      /* ================= Setup ================= */
+      var W = 960, H = 600;
+      var GROUND = H - 52;
+      var GRAV = 1500;
+      var BALL_R = 15;
+      var canvas = document.getElementById("game");
+      var ctx = canvas.getContext("2d");
+
+      // Crisp rendering on retina screens
+      (function fitCanvas() {
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      })();
+
+      var $ = function (id) { return document.getElementById(id); };
+      var hudScore = $("hudScore"), hudBest = $("hudBest"), hudLevel = $("hudLevel"),
+          hudBalls = $("hudBalls"), hudTarget = $("hudTarget");
+      var angleRange = $("angleRange"), powerRange = $("powerRange"),
+          angleOut = $("angleOut"), powerOut = $("powerOut");
+      var throwBtn = $("throwBtn");
+
+      /* ================= Audio (SFX only, no music) ================= */
+      var audioCtx = null;
+      var soundOn = true;
+      function ensureAudio() {
+        if (!audioCtx) {
+          try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audioCtx = null; }
+        }
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+      }
+      function tone(freq, freqEnd, dur, type, vol, delay) {
+        if (!soundOn || !audioCtx) return;
+        var t0 = audioCtx.currentTime + (delay || 0);
+        var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = type || "sine";
+        o.frequency.setValueAtTime(freq, t0);
+        if (freqEnd) o.frequency.exponentialRampToValueAtTime(Math.max(freqEnd, 1), t0 + dur);
+        g.gain.setValueAtTime(vol || 0.18, t0);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(t0); o.stop(t0 + dur + 0.02);
+      }
+      function noiseBurst(dur, vol, freq, delay) {
+        if (!soundOn || !audioCtx) return;
+        var t0 = audioCtx.currentTime + (delay || 0);
+        var len = Math.floor(audioCtx.sampleRate * dur);
+        var buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        var d = buf.getChannelData(0);
+        for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+        var src = audioCtx.createBufferSource(); src.buffer = buf;
+        var f = audioCtx.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = freq || 1200; f.Q.value = 0.8;
+        var g = audioCtx.createGain(); g.gain.value = vol || 0.2;
+        src.connect(f); f.connect(g); g.connect(audioCtx.destination);
+        src.start(t0);
+      }
+      var sfx = {
+        throwIt: function () { noiseBurst(0.22, 0.16, 900); tone(500, 180, 0.18, "sine", 0.06); },
+        bounce: function (hard) { tone(hard ? 130 : 105, 55, 0.12, "sine", hard ? 0.28 : 0.18); noiseBurst(0.05, 0.08, 500); },
+        rim: function () { tone(1180, 900, 0.16, "triangle", 0.16); tone(2093, 1700, 0.1, "triangle", 0.07); },
+        board: function () { tone(220, 140, 0.1, "square", 0.08); noiseBurst(0.06, 0.1, 700); },
+        score: function (swish) {
+          if (swish) noiseBurst(0.28, 0.22, 2400);
+          tone(660, 660, 0.1, "sine", 0.16);
+          tone(880, 880, 0.12, "sine", 0.16, 0.09);
+          tone(1320, 1320, 0.18, "sine", 0.14, 0.18);
+        },
+        levelUp: function () { tone(523, 523, 0.1, "square", 0.1); tone(659, 659, 0.1, "square", 0.1, 0.09); tone(784, 784, 0.16, "square", 0.12, 0.18); },
+        over: function () { tone(392, 392, 0.16, "sine", 0.16); tone(330, 330, 0.16, "sine", 0.16, 0.15); tone(262, 220, 0.3, "sine", 0.16, 0.3); },
+        click: function () { tone(700, 700, 0.05, "sine", 0.08); }
+      };
+
+      /* ================= Game state ================= */
+      var BEST_KEY = "bintangBasketBest";
+      var best = 0;
+      try { best = parseInt(localStorage.getItem(BEST_KEY) || "0", 10) || 0; } catch (e) { best = 0; }
+
+      var state = "menu"; // menu | play | pause | over
+      var score = 0, level = 1, ballsLeft = 8, made = 0, need = 3, streak = 0;
+      var time = 0;
+
+      var hoop = { baseX: 800, baseY: 218, x: 800, y: 218, rimW: 52 };
+      var wind = 0; // -6..6, applied as horizontal acceleration
+      var ball = null;
+      var floats = []; // floating score texts
+      var banner = null; // level banner {text, sub, until}
+      var aiming = false;
+
+      function levelConfig(lv) {
+        return {
+          need: 2 + lv,                                   // baskets required
+          shots: 2 + lv + 5,                              // balls available
+          moveY: lv >= 2 ? Math.min(26 + lv * 5, 58) : 0,
+          moveX: lv >= 3 ? Math.min(18 + lv * 5, 55) : 0,
+          speed: 0.7 + lv * 0.22,
+          windMax: lv >= 3 ? Math.min(2 + lv, 6) : 0
+        };
+      }
+      function rollWind() {
+        var cfg = levelConfig(level);
+        if (cfg.windMax <= 0) { wind = 0; }
+        else { wind = Math.round((Math.random() * 2 - 1) * cfg.windMax); if (wind === 0) wind = 1; }
+        updateWindUI();
+      }
+      function updateWindUI() {
+        var arrow = $("windArrow"), val = $("windVal"), hint = $("windHint");
+        if (wind === 0) {
+          arrow.innerHTML = "";
+          val.textContent = "Tenang";
+          hint.textContent = level < 3 ? "— angin hanya muncul di level 3 ke atas." : "— udara tenang untuk lemparan ini.";
+          return;
+        }
+        var dir = wind > 0 ? 1 : -1;
+        arrow.innerHTML = '<svg viewBox="0 0 26 14" fill="none" stroke="#38c8e8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+          (dir > 0
+            ? '<line x1="2" y1="7" x2="22" y2="7"/><polyline points="16,2 23,7 16,12"/>'
+            : '<line x1="24" y1="7" x2="4" y2="7"/><polyline points="10,2 3,7 10,12"/>') +
+          "</svg>";
+        val.textContent = Math.abs(wind) + (wind > 0 ? " ke kanan" : " ke kiri");
+        hint.textContent = "— angin menggeser bola saat melayang.";
+      }
+
+      function newBall() {
+        ball = {
+          x: 108, y: GROUND - BALL_R, vx: 0, vy: 0, rot: 0, vrot: 0,
+          flying: false, scored: false, touchedRimOrBoard: false,
+          settleTimer: 0, prevY: GROUND - BALL_R, dead: false
+        };
+      }
+      function startLevel(lv, keepScore) {
+        level = lv;
+        var cfg = levelConfig(lv);
+        need = cfg.need; ballsLeft = cfg.shots; made = 0; streak = 0;
+        if (!keepScore) score = 0;
+        rollWind();
+        newBall();
+        banner = { text: "LEVEL " + lv, sub: "Masukkan " + need + " bola dari " + ballsLeft + " kesempatan", until: time + 1.8 };
+        updateHUD();
+      }
+      function updateHUD() {
+        hudScore.textContent = score;
+        hudBest.textContent = best;
+        hudLevel.textContent = level;
+        hudBalls.textContent = ballsLeft;
+        hudTarget.textContent = made + "/" + need;
+        throwBtn.disabled = !(state === "play" && ball && !ball.flying);
+      }
+
+      /* ================= Shooting ================= */
+      function currentAngle() { return parseFloat(angleRange.value); }
+      function currentPower() { return parseFloat(powerRange.value); }
+      function syncOutputs() {
+        angleOut.textContent = angleRange.value + "°";
+        powerOut.textContent = powerRange.value;
+      }
+      var shotTime = -99;
+      function shoot() {
+        if (state !== "play" || !ball || ball.flying || ballsLeft <= 0) return;
+        ensureAudio();
+        shotTime = time;
+        var a = currentAngle() * Math.PI / 180;
+        var speed = 420 + currentPower() * 9.2; // 512..1340 px/s
+        ball.vx = Math.cos(a) * speed;
+        ball.vy = -Math.sin(a) * speed;
+        ball.flying = true;
+        ball.settleTimer = 0;
+        ballsLeft--;
+        sfx.throwIt();
+        updateHUD();
+      }
+      throwBtn.addEventListener("click", shoot);
+      angleRange.addEventListener("input", syncOutputs);
+      powerRange.addEventListener("input", syncOutputs);
+
+      /* ================= Physics ================= */
+      function rimGeom() {
+        var boardX = hoop.x;
+        var rimRight = boardX - 4;
+        var rimLeft = rimRight - hoop.rimW;
+        return { boardX: boardX, rimLeft: rimLeft, rimRight: rimRight, rimY: hoop.y, boardTop: hoop.y - 62, boardBot: hoop.y + 8 };
+      }
+      function circleHit(cx, cy, r) {
+        var dx = ball.x - cx, dy = ball.y - cy;
+        var d2 = dx * dx + dy * dy, min = BALL_R + r;
+        if (d2 >= min * min || d2 === 0) return false;
+        var d = Math.sqrt(d2), nx = dx / d, ny = dy / d;
+        ball.x = cx + nx * min; ball.y = cy + ny * min;
+        var vn = ball.vx * nx + ball.vy * ny;
+        if (vn < 0) {
+          ball.vx -= (1.55) * vn * nx;
+          ball.vy -= (1.55) * vn * ny;
+          ball.vrot = ball.vx * 0.02;
+        }
+        return true;
+      }
+      function stepBall(dt) {
+        if (!ball.flying) return;
+        var g = rimGeom();
+        ball.prevY = ball.y;
+        ball.vx += wind * 30 * dt;
+        ball.vy += GRAV * dt;
+        ball.x += ball.vx * dt;
+        ball.y += ball.vy * dt;
+        ball.rot += ball.vrot * dt * 8;
+        ball.vrot *= 0.995;
+
+        // --- scoring: crossing rim plane downward inside the opening ---
+        if (!ball.scored && ball.vy > 0 &&
+            ball.prevY - BALL_R * 0.4 <= g.rimY && ball.y + BALL_R * 0.1 >= g.rimY &&
+            ball.x > g.rimLeft + 4 && ball.x < g.rimRight - 4) {
+          ball.scored = true;
+          onScore();
+        }
+        // --- net drag while passing through ---
+        if (ball.y > g.rimY && ball.y < g.rimY + 44 && ball.x > g.rimLeft - 2 && ball.x < g.rimRight + 2) {
+          ball.vx *= (1 - 6 * dt);
+          ball.x += ((g.rimLeft + g.rimRight) / 2 - ball.x) * 8 * dt;
+          if (ball.vy > 260) ball.vy = 260;
+        }
+        // --- rim tips ---
+        if (circleHit(g.rimLeft, g.rimY, 4.5) || circleHit(g.rimRight, g.rimY, 4.5)) {
+          if (!ball.touchedRimOrBoard) { ball.touchedRimOrBoard = true; }
+          sfx.rim();
+        }
+        // --- backboard (front face) ---
+        if (ball.x + BALL_R > g.boardX && ball.x < g.boardX + 10 &&
+            ball.y > g.boardTop && ball.y < g.boardBot && ball.vx > 0) {
+          ball.x = g.boardX - BALL_R;
+          ball.vx = -ball.vx * 0.55;
+          ball.vrot = -ball.vy * 0.01;
+          ball.touchedRimOrBoard = true;
+          sfx.board();
+        }
+        // --- pole ---
+        if (ball.x + BALL_R > g.boardX + 14 && ball.x - BALL_R < g.boardX + 26 &&
+            ball.y > g.boardBot && ball.y < GROUND && ball.vx !== 0) {
+          if (ball.x < g.boardX + 20) { ball.x = g.boardX + 14 - BALL_R; if (ball.vx > 0) ball.vx = -ball.vx * 0.5; }
+          else { ball.x = g.boardX + 26 + BALL_R; if (ball.vx < 0) ball.vx = -ball.vx * 0.5; }
+        }
+        // --- ground ---
+        if (ball.y + BALL_R > GROUND) {
+          ball.y = GROUND - BALL_R;
+          if (Math.abs(ball.vy) > 130) { sfx.bounce(Math.abs(ball.vy) > 420); }
+          ball.vy = -ball.vy * 0.55;
+          ball.vx *= 0.82;
+          ball.vrot = ball.vx * 0.03;
+          if (Math.abs(ball.vy) < 90) ball.vy = 0;
+        }
+        // --- walls ---
+        if (ball.x - BALL_R < 0) { ball.x = BALL_R; ball.vx = Math.abs(ball.vx) * 0.55; }
+        if (ball.x + BALL_R > W) { ball.x = W - BALL_R; ball.vx = -Math.abs(ball.vx) * 0.55; }
+
+        // --- settled / resolved ---
+        var speed2 = ball.vx * ball.vx + ball.vy * ball.vy;
+        var onGround = ball.y + BALL_R >= GROUND - 0.5;
+        if ((onGround && speed2 < 1600) || ball.scored && ball.y > g.rimY + 70 && speed2 < 90000) {
+          ball.settleTimer += dt;
+        } else if (ball.scored && ball.y > GROUND - BALL_R - 1) {
+          ball.settleTimer += dt;
+        } else {
+          ball.settleTimer = Math.max(0, ball.settleTimer - dt * 2);
+        }
+        if (ball.settleTimer > 0.55 || time - shotTime > 7) resolveShot();
+      }
+
+      function onScore() {
+        made++;
+        streak++;
+        var pts = 100 + (level - 1) * 10;
+        var swish = !ball.touchedRimOrBoard;
+        if (swish) pts += 50;
+        if (streak >= 3) pts += 25;
+        score += pts;
+        var g = rimGeom();
+        floats.push({ x: (g.rimLeft + g.rimRight) / 2, y: g.rimY - 26, text: "+" + pts + (swish ? " SWISH" : ""), until: time + 1.3, color: swish ? "#3ddc84" : "#ffa53d" });
+        sfx.score(swish);
+        if (score > best) { best = score; try { localStorage.setItem(BEST_KEY, String(best)); } catch (e) {} }
+        updateHUD();
+      }
+      function resolveShot() {
+        if (!ball || !ball.flying) return;
+        ball.flying = false;
+        if (!ball.scored) streak = 0;
+        if (made >= need) {
+          var bonus = ballsLeft * 25;
+          if (bonus > 0) { score += bonus; floats.push({ x: W / 2, y: 150, text: "Bonus bola sisa +" + bonus, until: time + 1.6, color: "#38c8e8" }); }
+          if (score > best) { best = score; try { localStorage.setItem(BEST_KEY, String(best)); } catch (e) {} }
+          sfx.levelUp();
+          startLevel(level + 1, true);
+          return;
+        }
+        if (ballsLeft <= 0) { gameOver(); return; }
+        rollWind();
+        newBall();
+        updateHUD();
+      }
+      function gameOver() {
+        state = "over";
+        var prevBest = best;
+        if (score > best) { best = score; try { localStorage.setItem(BEST_KEY, String(best)); } catch (e) {} }
+        var isRecord = score > prevBest && score > 0;
+        $("overReason").textContent = "Bola habis di level " + level + " — target " + need + " masuk, tercapai " + made + ".";
+        $("overScore").textContent = score;
+        $("overBest").textContent = best;
+        $("overLevel").textContent = level;
+        $("overNewBest").hidden = !isRecord;
+        $("overOverlay").hidden = false;
+        sfx.over();
+        updateHUD();
+      }
+
+      /* ================= Hoop motion ================= */
+      function stepHoop() {
+        var cfg = levelConfig(level);
+        if (state === "play") {
+          hoop.y = hoop.baseY + Math.sin(time * cfg.speed) * cfg.moveY;
+          hoop.x = hoop.baseX + Math.sin(time * cfg.speed * 0.7 + 1.3) * cfg.moveX;
+        }
+      }
+
+      /* ================= Drawing ================= */
+      function drawCourt() {
+        // arena backdrop
+        var grad = ctx.createLinearGradient(0, 0, 0, H);
+        grad.addColorStop(0, "#101a2e");
+        grad.addColorStop(0.72, "#16233c");
+        grad.addColorStop(1, "#1b2a46");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+        // crowd dots
+        ctx.fillStyle = "rgba(255,255,255,0.05)";
+        for (var i = 0; i < 90; i++) {
+          var cx = (i * 173) % W, cy = 18 + ((i * 97) % 110);
+          ctx.fillRect(cx, cy, 5, 5);
+        }
+        // spotlight cone toward hoop
+        ctx.fillStyle = "rgba(255,165,61,0.05)";
+        ctx.beginPath();
+        ctx.moveTo(hoop.x - 170, 0); ctx.lineTo(hoop.x + 60, 0);
+        ctx.lineTo(hoop.x + 40, GROUND); ctx.lineTo(hoop.x - 190, GROUND);
+        ctx.closePath(); ctx.fill();
+        // floor
+        ctx.fillStyle = "#8a5a2b";
+        ctx.fillRect(0, GROUND, W, H - GROUND);
+        ctx.fillStyle = "#a06a33";
+        ctx.fillRect(0, GROUND, W, 6);
+        ctx.strokeStyle = "rgba(0,0,0,0.25)";
+        ctx.lineWidth = 2;
+        for (var x = 40; x < W; x += 90) { ctx.beginPath(); ctx.moveTo(x, GROUND + 8); ctx.lineTo(x - 14, H); ctx.stroke(); }
+        // court lines
+        ctx.strokeStyle = "rgba(255,255,255,0.35)";
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(0, GROUND); ctx.lineTo(W, GROUND); ctx.stroke();
+        ctx.beginPath(); ctx.arc(108, GROUND, 54, Math.PI, Math.PI * 2); ctx.stroke();
+        ctx.strokeRect(hoop.baseX - 190, GROUND - 118, 190, 118);
+      }
+      function drawHoop() {
+        var g = rimGeom();
+        // pole
+        ctx.fillStyle = "#2b3648";
+        ctx.fillRect(g.boardX + 14, g.boardBot, 12, GROUND - g.boardBot);
+        ctx.fillRect(g.boardX + 2, g.rimY + 2, 24, 8);
+        // backboard
+        ctx.fillStyle = "rgba(220,232,245,0.92)";
+        ctx.fillRect(g.boardX, g.boardTop, 9, g.boardBot - g.boardTop);
+        ctx.strokeStyle = "#ff7a1a";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(g.boardX - 1, g.boardTop + 16, 11, 30);
+        // net
+        ctx.strokeStyle = "rgba(240,246,255,0.85)";
+        ctx.lineWidth = 2;
+        var netBot = g.rimY + 42, shrink = 9;
+        for (var i = 0; i <= 4; i++) {
+          var fx = g.rimLeft + (hoop.rimW * i / 4);
+          var tx = g.rimLeft + shrink + ((hoop.rimW - shrink * 2) * i / 4);
+          ctx.beginPath(); ctx.moveTo(fx, g.rimY + 3); ctx.lineTo(tx, netBot); ctx.stroke();
+          var fx2 = g.rimLeft + (hoop.rimW * (4 - i) / 4);
+          ctx.beginPath(); ctx.moveTo(fx2, g.rimY + 3); ctx.lineTo(tx, netBot); ctx.stroke();
+        }
+        ctx.beginPath(); ctx.moveTo(g.rimLeft + shrink, netBot); ctx.lineTo(g.rimRight - shrink, netBot); ctx.stroke();
+        // rim
+        ctx.strokeStyle = "#ff5a1a";
+        ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(g.rimLeft, g.rimY); ctx.lineTo(g.rimRight, g.rimY); ctx.stroke();
+        ctx.fillStyle = "#ff8a3d";
+        ctx.beginPath(); ctx.arc(g.rimLeft, g.rimY, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(g.rimRight, g.rimY, 4.5, 0, Math.PI * 2); ctx.fill();
+      }
+      function drawBall() {
+        if (!ball) return;
+        ctx.save();
+        ctx.translate(ball.x, ball.y);
+        ctx.rotate(ball.rot);
+        var r = BALL_R;
+        var grad = ctx.createRadialGradient(-r * 0.35, -r * 0.35, r * 0.2, 0, 0, r * 1.15);
+        grad.addColorStop(0, "#ffb066");
+        grad.addColorStop(0.55, "#f07d1e");
+        grad.addColorStop(1, "#c85a08");
+        ctx.fillStyle = grad;
+        ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "rgba(60,25,0,0.75)";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.arc(0, 0, r - 1, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-r, 0); ctx.lineTo(r, 0); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, -r); ctx.lineTo(0, r); ctx.stroke();
+        ctx.beginPath(); ctx.arc(-r * 1.15, 0, r * 0.78, -0.9, 0.9); ctx.stroke();
+        ctx.beginPath(); ctx.arc(r * 1.15, 0, r * 0.78, Math.PI - 0.9, Math.PI + 0.9); ctx.stroke();
+        ctx.restore();
+        // shadow
+        var hgt = Math.max(0, (GROUND - (ball.y + BALL_R)) / 340);
+        ctx.fillStyle = "rgba(0,0,0," + (0.32 - hgt * 0.2) + ")";
+        ctx.beginPath();
+        ctx.ellipse(ball.x, GROUND + 10, BALL_R * (1.05 - hgt * 0.35), 5, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      function drawTrajectory() {
+        if (state !== "play" || !ball || ball.flying) return;
+        var a = currentAngle() * Math.PI / 180;
+        var speed = 420 + currentPower() * 9.2;
+        var px = ball.x, py = ball.y, vx = Math.cos(a) * speed, vy = -Math.sin(a) * speed;
+        var dt = 1 / 30;
+        ctx.fillStyle = "rgba(255,255,255,0.55)";
+        for (var i = 0; i < 26; i++) {
+          vx += wind * 30 * dt; vy += GRAV * dt; px += vx * dt; py += vy * dt;
+          if (py > GROUND) break;
+          if (i % 2 === 0) {
+            ctx.globalAlpha = 0.6 - i * 0.018;
+            ctx.beginPath(); ctx.arc(px, py, 3.4, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+        ctx.globalAlpha = 1;
+      }
+      function drawFloats() {
+        ctx.textAlign = "center";
+        for (var i = floats.length - 1; i >= 0; i--) {
+          var f = floats[i];
+          if (time > f.until) { floats.splice(i, 1); continue; }
+          var remain = f.until - time;
+          ctx.globalAlpha = Math.min(1, remain / 0.5);
+          ctx.font = "700 25px Orbitron, sans-serif";
+          ctx.fillStyle = f.color;
+          ctx.fillText(f.text, f.x, f.y - (1.3 - remain) * 26);
+        }
+        ctx.globalAlpha = 1;
+      }
+      function drawBanner() {
+        if (!banner || time > banner.until) return;
+        var remain = banner.until - time;
+        ctx.globalAlpha = Math.min(1, remain / 0.4, (1.8 - remain) / 0.25 + 0.2);
+        ctx.textAlign = "center";
+        ctx.font = "900 44px Orbitron, sans-serif";
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText(banner.text, W / 2, 168);
+        ctx.font = "500 17px Inter, sans-serif";
+        ctx.fillStyle = "#c8d3e6";
+        ctx.fillText(banner.sub, W / 2, 198);
+        ctx.globalAlpha = 1;
+      }
+      function draw() {
+        drawCourt();
+        drawHoop();
+        drawTrajectory();
+        drawBall();
+        drawFloats();
+        drawBanner();
+      }
+
+      /* ================= Main loop ================= */
+      var lastTs = 0;
+      function loop(ts) {
+        requestAnimationFrame(loop);
+        var dt = Math.min((ts - lastTs) / 1000 || 0, 0.033);
+        lastTs = ts;
+        if (state === "play") {
+          time += dt;
+          stepHoop();
+          stepBall(dt);
+        }
+        draw();
+      }
+      requestAnimationFrame(loop);
+
+      /* ================= Pointer aiming ================= */
+      function toLogical(e) {
+        var r = canvas.getBoundingClientRect();
+        return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height };
+      }
+      function aimFrom(p) {
+        if (!ball) return;
+        var dx = p.x - ball.x, dy = ball.y - p.y;
+        if (dx < 8) dx = 8;
+        var ang = Math.atan2(dy, dx) * 180 / Math.PI;
+        ang = Math.max(15, Math.min(85, ang));
+        var dist = Math.sqrt(dx * dx + dy * dy);
+        var pow = Math.max(10, Math.min(100, (dist - 60) / 5.2));
+        angleRange.value = Math.round(ang);
+        powerRange.value = Math.round(pow);
+        syncOutputs();
+      }
+      canvas.addEventListener("pointerdown", function (e) {
+        ensureAudio();
+        if (state !== "play" || !ball || ball.flying) return;
+        aiming = true;
+        canvas.setPointerCapture(e.pointerId);
+        aimFrom(toLogical(e));
+        e.preventDefault();
+      });
+      canvas.addEventListener("pointermove", function (e) {
+        if (!aiming) return;
+        aimFrom(toLogical(e));
+      });
+      canvas.addEventListener("pointerup", function (e) {
+        if (!aiming) return;
+        aiming = false;
+        shoot();
+      });
+      canvas.addEventListener("pointercancel", function () { aiming = false; });
+
+      /* ================= Keyboard ================= */
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "p" || e.key === "P" || e.key === "Escape") {
+          if (state === "play") pauseGame();
+          else if (state === "pause") resumeGame();
+          return;
+        }
+        if (state !== "play") return;
+        var used = true;
+        if (e.key === "ArrowUp") angleRange.value = Math.min(85, currentAngle() + 1);
+        else if (e.key === "ArrowDown") angleRange.value = Math.max(15, currentAngle() - 1);
+        else if (e.key === "ArrowRight") powerRange.value = Math.min(100, currentPower() + 1);
+        else if (e.key === "ArrowLeft") powerRange.value = Math.max(10, currentPower() - 1);
+        else if (e.key === " ") shoot();
+        else used = false;
+        if (used) { syncOutputs(); e.preventDefault(); }
+      });
+
+      /* ================= Flow controls ================= */
+      function startGame() {
+        ensureAudio(); sfx.click();
+        $("menuOverlay").hidden = true;
+        $("overOverlay").hidden = true;
+        $("pauseOverlay").hidden = true;
+        state = "play";
+        time = 0;
+        startLevel(1, false);
+      }
+      function pauseGame() {
+        if (state !== "play") return;
+        state = "pause";
+        $("pauseOverlay").hidden = false;
+        updateHUD();
+      }
+      function resumeGame() {
+        if (state !== "pause") return;
+        ensureAudio(); sfx.click();
+        state = "play";
+        $("pauseOverlay").hidden = true;
+        updateHUD();
+      }
+      $("startBtn").addEventListener("click", startGame);
+      $("restartBtn1").addEventListener("click", startGame);
+      $("restartBtn2").addEventListener("click", startGame);
+      $("resumeBtn").addEventListener("click", resumeGame);
+      $("pauseBtn").addEventListener("click", function () {
+        ensureAudio();
+        if (state === "play") pauseGame();
+        else if (state === "pause") resumeGame();
+      });
+
+      /* ================= Sound toggle ================= */
+      $("soundBtn").addEventListener("click", function () {
+        ensureAudio();
+        soundOn = !soundOn;
+        $("soundLabel").textContent = soundOn ? "Suara: Nyala" : "Suara: Mati";
+        $("soundIconOn").style.display = soundOn ? "" : "none";
+        $("soundIconOff").style.display = soundOn ? "none" : "";
+        this.setAttribute("aria-pressed", soundOn ? "true" : "false");
+        if (soundOn) sfx.click();
+      });
+
+      /* ================= Init ================= */
+      newBall();
+      syncOutputs();
+      updateWindUI();
+      hudBest.textContent = best;
+      hudBalls.textContent = levelConfig(1).shots;
+      hudTarget.textContent = "0/" + levelConfig(1).need;
+      updateHUD();
+      state = "menu";
+    </script>
+  </body>
+</html>
